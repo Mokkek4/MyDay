@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F8F5F0">
+    <title>MyDay - La mia giornata</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">♡</div>
+            <div>
+                <h1>MyDay</h1>
+                <p>Un giorno alla volta</p>
+            </div>
+        </div>
+        <div class="profile-icon">M</div>
+    </header>
+
+    <main>
+        <!-- HOME -->
+        <section id="home" class="page active">
+            <div class="welcome">
+                <p class="eyebrow">IL TUO PICCOLO SPAZIO</p>
+                <h2>Buongiorno! 🌷</h2>
+                <p id="today-date"></p>
+            </div>
+
+            <div class="quote-card">
+                <span class="quote-label">♡ LA TUA FRASE DI OGGI</span>
+                <h3 id="daily-quote"></h3>
+                <p>Ricorda: ogni giorno è una nuova possibilità.</p>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ORGANIZZA LA TUA GIORNATA</p>
+                    <h2>I tuoi impegni</h2>
+                </div>
+                <button class="add-small" onclick="openReminderModal()">+</button>
+            </div>
+
+            <div id="home-reminders" class="reminder-list"></div>
+
+            <button class="primary-button" onclick="openReminderModal()">
+                + Aggiungi un promemoria
+            </button>
+
+            <div class="small-card">
+                <span>🌿</span>
+                <div>
+                    <h3>Un momento per te</h3>
+                    <p>Prenditi qualche minuto per fare qualcosa che ti rende felice.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CALENDARIO -->
+        <section id="calendar" class="page">
+            <div class="page-heading">
+                <p class="eyebrow">I TUOI APPUNTAMENTI</p>
+                <h2>Calendario</h2>
+                <p>Organizza le tue giornate con tranquillità.</p>
+            </div>
+
+            <div class="calendar-card">
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">‹</button>
+                    <h3 id="calendar-month"></h3>
+                    <button onclick="changeMonth(1)">›</button>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+
+            <h3 class="selected-title" id="selected-date-title"></h3>
+            <div id="calendar-reminders" class="reminder-list"></div>
+
+            <button class="primary-button" onclick="openReminderModal()">
+                + Nuovo appuntamento
+            </button>
+        </section>
+
+        <!-- NOTE -->
+        <section id="notes" class="page">
+            <div class="page-heading">
+                <p class="eyebrow">I TUOI PENSIERI</p>
+                <h2>Blocco note</h2>
+                <p>Scrivi tutto quello che vuoi ricordare.</p>
+            </div>
+
+            <div class="note-card">
+                <div class="note-heading">
+                    <span>📝</span>
+                    <span>Le mie note</span>
+                </div>
+                <textarea id="notes-area"
+                    placeholder="Scrivi qui i tuoi pensieri, le cose da fare, la lista della spesa..."></textarea>
+                <p id="save-status">Le tue note vengono salvate automaticamente.</p>
+            </div>
+        </section>
+
+        <!-- MOTIVAZIONI -->
+        <section id="motivation" class="page">
+            <div class="page-heading">
+                <p class="eyebrow">PENSIERI POSITIVI</p>
+                <h2>Le mie motivazioni</h2>
+                <p>Piccole parole per rendere speciale ogni giornata.</p>
+            </div>
+
+            <div class="motivation-card">
+                <span>🌸</span>
+                <h2 id="motivation-quote"></h2>
+                <p>Con affetto, MyDay ♡</p>
+            </div>
+
+            <div class="small-card">
+                <span>💗</span>
+                <div>
+                    <h3>Non dimenticarlo mai</h3>
+                    <p>Sei importante. Dedica a te stessa la stessa cura che dedichi agli altri.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- NAVIGAZIONE -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('home', this)">
+            <span>⌂</span>
+            <small>Home</small>
+        </button>
+        <button class="nav-item" onclick="showPage('calendar', this)">
+            <span>▦</span>
+            <small>Calendario</small>
+        </button>
+        <button class="nav-item" onclick="showPage('notes', this)">
+            <span>✎</span>
+            <small>Note</small>
+        </button>
+        <button class="nav-item" onclick="showPage('motivation', this)">
+            <span>♡</span>
+            <small>Motivazioni</small>
+        </button>
+    </nav>
+
+    <!-- FINESTRA NUOVO PROMEMORIA -->
+    <div class="modal-overlay" id="reminder-modal">
+        <div class="modal">
+            <div class="modal-top">
+                <div>
+                    <p class="eyebrow">ORGANIZZA LA TUA GIORNATA</p>
+                    <h2>Nuovo promemoria</h2>
+                </div>
+                <button class="close-button" onclick="closeReminderModal()">×</button>
+            </div>
+
+            <form id="reminder-form">
+                <label for="reminder-title">Cosa devi ricordare?</label>
+                <input id="reminder-title" type="text"
+                    placeholder="Es. Visita medica" required>
+
+                <label for="reminder-description">Descrizione (facoltativa)</label>
+                <textarea id="reminder-description"
+                    placeholder="Aggiungi qualche dettaglio..."></textarea>
+
+                <label for="reminder-date">Data</label>
+                <input id="reminder-date" type="date" required>
+
+                <label for="reminder-time">Orario</label>
+                <input id="reminder-time" type="time" required>
+
+                <label for="reminder-alert">Quando avvisarmi?</label>
+                <select id="reminder-alert">
+                    <option value="0">All'orario dell'appuntamento</option>
+                    <option value="5">5 minuti prima</option>
+                    <option value="15" selected>15 minuti prima</option>
+                    <option value="30">30 minuti prima</option>
+                    <option value="60">1 ora prima</option>
+                </select>
+
+                <button type="submit" class="primary-button">Salva promemoria</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

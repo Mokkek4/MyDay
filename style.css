@@ -1,0 +1,576 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
+
+:root {
+    --cream: #F8F5F0;
+    --white: #FFFFFF;
+    --pink: #EBD6D5;
+    --pink-dark: #B77F83;
+    --sage: #DCE7DB;
+    --sage-dark: #718A72;
+    --text: #403D39;
+    --muted: #96918A;
+    --border: #EEE9E2;
+    --shadow: 0 6px 25px rgba(70, 60, 50, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    padding-bottom: 105px;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+    background: var(--cream);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    background: var(--pink);
+    display: grid;
+    place-items: center;
+    color: var(--pink-dark);
+    font-size: 26px;
+}
+
+.brand h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--sage);
+    color: var(--sage-dark);
+    font-weight: 700;
+}
+
+main {
+    max-width: 650px;
+    margin: auto;
+    padding: 12px 20px 30px;
+}
+
+.page {
+    display: none;
+    animation: appear .25s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: var(--pink-dark);
+    margin-bottom: 10px;
+}
+
+.welcome {
+    padding: 22px 4px 24px;
+}
+
+.welcome h2, .page-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.welcome > p:last-child,
+.page-heading > p:last-child {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.quote-card {
+    padding: 25px 22px;
+    border-radius: 23px;
+    background: linear-gradient(135deg, #F0DEDC, #F6EAE6);
+    margin-bottom: 30px;
+}
+
+.quote-label {
+    color: #A47577;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.quote-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    line-height: 1.5;
+    font-weight: 500;
+    margin: 19px 0 12px;
+    color: #604B4B;
+}
+
+.quote-card p {
+    font-size: 12px;
+    color: #927979;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 17px;
+}
+
+.section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.add-small {
+    border: none;
+    background: var(--sage);
+    color: var(--sage-dark);
+    width: 43px;
+    height: 43px;
+    border-radius: 15px;
+    font-size: 27px;
+}
+
+.reminder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.reminder-item {
+    background: var(--white);
+    padding: 17px;
+    border-radius: 17px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.reminder-time {
+    min-width: 56px;
+    padding-right: 12px;
+    border-right: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sage-dark);
+}
+
+.reminder-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.reminder-info h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.reminder-info p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.reminder-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.reminder-actions button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 17px;
+    padding: 5px;
+}
+
+.reminder-item.completed {
+    opacity: .55;
+}
+
+.reminder-item.completed h3 {
+    text-decoration: line-through;
+}
+
+.empty-state {
+    background: white;
+    padding: 28px 15px;
+    border-radius: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.primary-button {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 15px;
+    padding: 16px;
+    background: var(--sage-dark);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 15px 0 25px;
+}
+
+.primary-button:active {
+    transform: scale(.98);
+}
+
+.small-card {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 19px;
+    background: #EAF0E8;
+    border-radius: 18px;
+    margin-top: 25px;
+}
+
+.small-card > span {
+    font-size: 25px;
+}
+
+.small-card h3 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.small-card p {
+    color: #788579;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.page-heading {
+    padding: 25px 3px;
+}
+
+.page-heading h2 {
+    margin-bottom: 5px;
+}
+
+.calendar-card {
+    background: white;
+    padding: 18px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.calendar-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
+.calendar-header button {
+    border: none;
+    background: var(--cream);
+    border-radius: 10px;
+    width: 35px;
+    height: 35px;
+    font-size: 23px;
+    color: var(--sage-dark);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+}
+
+.calendar-day {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 10px 0;
+}
+
+.calendar-date {
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    min-height: 39px;
+    color: var(--text);
+    font-size: 13px;
+    position: relative;
+}
+
+.calendar-date.selected {
+    background: var(--sage);
+    color: var(--sage-dark);
+    font-weight: 700;
+}
+
+.calendar-date.today {
+    border: 1px solid var(--pink-dark);
+}
+
+.calendar-date.has-reminder::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    background: var(--pink-dark);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.selected-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin: 25px 0 15px;
+}
+
+.note-card {
+    background: white;
+    padding: 20px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.note-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    margin-bottom: 17px;
+}
+
+.note-heading span:first-child {
+    font-size: 23px;
+}
+
+.note-card textarea {
+    width: 100%;
+    min-height: 250px;
+    resize: vertical;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.note-card textarea::placeholder {
+    color: #B8B1A8;
+}
+
+#save-status {
+    color: var(--sage-dark);
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+.motivation-card {
+    background: linear-gradient(145deg, #F1E0E3, #F8ECE8);
+    padding: 35px 23px;
+    border-radius: 24px;
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.motivation-card > span {
+    font-size: 35px;
+}
+
+.motivation-card h2 {
+    font-family: 'Playfair Display', serif;
+    color: #684E53;
+    font-size: 25px;
+    line-height: 1.6;
+    font-weight: 500;
+    margin: 24px 0;
+}
+
+.motivation-card p {
+    color: #9B777C;
+    font-size: 12px;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(255,255,255,.97);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+    z-index: 10;
+}
+
+.nav-item {
+    border: none;
+    background: transparent;
+    color: #AAA49D;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 60px;
+}
+
+.nav-item span {
+    font-size: 23px;
+}
+
+.nav-item small {
+    font-size: 10px;
+}
+
+.nav-item.active {
+    color: var(--sage-dark);
+}
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(40,35,30,.4);
+    justify-content: center;
+    align-items: flex-end;
+    padding: 12px;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--cream);
+    border-radius: 25px;
+    padding: 23px;
+    animation: appear .2s ease;
+}
+
+.modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.modal-top h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.close-button {
+    border: none;
+    background: var(--white);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+    color: var(--muted);
+}
+
+.modal form {
+    display: flex;
+    flex-direction: column;
+}
+
+.modal label {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 13px 0 8px;
+}
+
+.modal input, .modal textarea, .modal select {
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 12px;
+    padding: 13px;
+    outline: none;
+    color: var(--text);
+    width: 100%;
+    font-size: 14px;
+}
+
+.modal textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.modal input:focus, .modal textarea:focus, .modal select:focus {
+    border-color: var(--sage-dark);
+}
+
+@media (min-width: 700px) {
+    main {
+        padding-top: 25px;
+    }
+
+    .modal-overlay {
+        align-items: center;
+    }
+}
