@@ -180,7 +180,7 @@ function createAuthScreen() {
 
     document.body.appendChild(logoutButton);
 
-    document.getElementById("auth-form").addEventListener(
+data    document.getElementById("auth-form").addEventListener(
         "submit",
         login
     );
@@ -230,9 +230,12 @@ async function register() {
     showAuthMessage("Creazione account in corso...");
 
     const { data, error } = await supabase.auth.signUp({
-        email,
-        password
-    });
+    email,
+    password,
+    options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+    }
+});
 
     if (error) {
         showAuthMessage("Errore: " + error.message);
