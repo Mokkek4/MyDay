@@ -1,11 +1,35 @@
+
+import { supabase } from "./supabase.js";
+
 // ================================
 // MYDAY - FUNZIONI PRINCIPALI
 // ================================
 
-let reminders = JSON.parse(localStorage.getItem("myday-reminders")) || [];
-
+let reminders = [];
 let selectedDate = new Date();
 let calendarDate = new Date();
+let currentUser = null;
+
+const today = new Date();
+
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function formatItalianDate(date) {
+    return date.toLocaleDateString("it-IT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+const dateKey = formatDate(today);
 
 const quotes = [
     "Ogni giorno è una nuova opportunità per essere felici.",
@@ -25,28 +49,275 @@ const quotes = [
     "La bellezza della vita è nelle cose semplici."
 ];
 
-const today = new Date();
-const dateKey = formatDate(today);
+// ================================
+// ACCESSO E REGISTRAZIONE
+// ================================
 
-function formatDate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
+function createAuthScreen() {
+    const style = document.createElement("style");
 
-    return `${year}-${month}-${day}`;
+    style.textContent = `
+        #auth-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #F8F5F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #auth-card {
+            background: white;
+            padding: 30px;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 6px 25px rgba(70,60,50,0.08);
+        }
+
+        #auth-card h2 {
+            color: #403D39;
+            margin-bottom: 10px;
+        }
+
+        #auth-card p {
+            color: #96918A;
+            margin-bottom: 20px;
+        }
+
+        #auth-card input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 12px;
+            border: 1px solid #EEE9E2;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        #auth-card button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 10px;
+            background: #718A72;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #auth-card button.secondary {
+            background: #EBD6D5;
+            color: #403D39;
+        }
+
+        #auth-message {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        #auth-logout {
+            position: fixed;
+            bottom: 85px;
+            right: 12px;
+            z-index: 100;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 20px;
+            background: #EBD6D5;
+            color: #403D39;
+            cursor: pointer;
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    const screen = document.createElement("div");
+    screen.id = "auth-screen";
+
+    screen.innerHTML = `
+        <div id="auth-card">
+            <h2>Benvenuta in MyDay 🌷</h2>
+            <p>Accedi per ritrovare i tuoi impegni e le tue note.</p>
+
+            <form id="auth-form">
+                <input
+                    type="email"
+                    id="auth-email"
+                    placeholder="La tua email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="auth-password"
+                    placeholder="La tua password"
+                    minlength="6"
+                    required
+                >
+
+                <button type="submit">Accedi</button>
+                <button type="button" class="secondary" id="register-button">
+                    Crea un account
+                </button>
+            </form>
+
+            <div id="auth-message"></div>
+        </div>
+    `;
+
+    document.body.appendChild(screen);
+
+    const logoutButton = document.createElement("button");
+    logoutButton.id = "auth-logout";
+    logoutButton.textContent = "Esci";
+    logoutButton.style.display = "none";
+
+    logoutButton.onclick = logout;
+
+    document.body.appendChild(logoutButton);
+
+    document.getElementById("auth-form").addEventListener(
+        "submit",
+        login
+    );
+
+    document.getElementById("register-button").addEventListener(
+        "click",
+        register
+    );
 }
 
-function formatItalianDate(date) {
-    return date.toLocaleDateString("it-IT", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+function showAuthMessage(message) {
+    document.getElementById("auth-message").textContent = message;
+}
+
+async function login(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("auth-email").value;
+    const password = document.getElementById("auth-password").value;
+
+    showAuthMessage("Accesso in corso...");
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
     });
+
+    if (error) {
+        showAuthMessage("Errore: " + error.message);
+        return;
+    }
+
+    currentUser = data.user;
+
+    await startApp();
 }
 
-function saveReminders() {
-    localStorage.setItem("myday-reminders", JSON.stringify(reminders));
+async function register() {
+    const email = document.getElementById("auth-email").value;
+    const password = document.getElementById("auth-password").value;
+
+    if (!email || password.length < 6) {
+        showAuthMessage("Inserisci email e password di almeno 6 caratteri.");
+        return;
+    }
+
+    showAuthMessage("Creazione account in corso...");
+
+    const { data, error } = await supabase.auth.signUp({
+        email,
+        password
+    });
+
+    if (error) {
+        showAuthMessage("Errore: " + error.message);
+        return;
+    }
+
+    if (data.session) {
+        currentUser = data.user;
+        await startApp();
+    } else {
+        showAuthMessage(
+            "Account creato! Controlla la tua email per confermare la registrazione."
+        );
+    }
+}
+
+async function logout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert("Errore durante l'uscita.");
+        return;
+    }
+
+    currentUser = null;
+    reminders = [];
+
+    location.reload();
+}
+
+// ================================
+// AVVIO E CARICAMENTO DATI
+// ================================
+
+async function startApp() {
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("auth-logout").style.display = "block";
+
+    await loadReminders();
+    await loadNotes();
+
+    initializeHome();
+    renderReminders();
+    renderCalendar();
+}
+
+async function loadReminders() {
+    const { data, error } = await supabase
+        .from("reminders")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("reminder_date");
+
+    if (error) {
+        alert("Errore nel caricamento dei promemoria: " + error.message);
+        return;
+    }
+
+    reminders = data.map(item => ({
+        id: item.id,
+        title: item.title,
+        description: item.description || "",
+        date: item.reminder_date,
+        time: item.reminder_time
+            ? item.reminder_time.substring(0, 5)
+            : "09:00",
+        alert: Number(item.alert || 0),
+        completed: item.completed
+    }));
+}
+
+async function loadNotes() {
+    const { data, error } = await supabase
+        .from("notes")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        alert("Errore nel caricamento delle note.");
+        return;
+    }
+
+    document.getElementById("notes-area").value =
+        data ? data.content : "";
 }
 
 // ================================
@@ -58,8 +329,11 @@ function initializeHome() {
         formatItalianDate(today);
 
     const dayNumber = Math.floor(
-        new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
-        / 86400000
+        new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate()
+        ).getTime() / 86400000
     );
 
     const quote = quotes[dayNumber % quotes.length];
@@ -107,37 +381,57 @@ function closeReminderModal() {
     document.getElementById("reminder-modal").classList.remove("open");
 }
 
-document.getElementById("reminder-form").addEventListener("submit", function(event) {
-    event.preventDefault();
+document.getElementById("reminder-form").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
 
-    const title = document.getElementById("reminder-title").value.trim();
-    const description = document.getElementById("reminder-description").value.trim();
-    const date = document.getElementById("reminder-date").value;
-    const time = document.getElementById("reminder-time").value;
-    const alert = Number(document.getElementById("reminder-alert").value);
+        const title = document.getElementById("reminder-title").value.trim();
+        const description = document.getElementById("reminder-description").value.trim();
+        const date = document.getElementById("reminder-date").value;
+        const time = document.getElementById("reminder-time").value;
+        const alertValue = document.getElementById("reminder-alert").value;
 
-    if (!title || !date || !time) {
-        return;
+        if (!title || !date || !time) {
+            return;
+        }
+
+        const { data, error } = await supabase
+            .from("reminders")
+            .insert({
+                user_id: currentUser.id,
+                title: title,
+                description: description,
+                reminder_date: date,
+                reminder_time: time,
+                alert: String(alertValue),
+                completed: false
+            })
+            .select()
+            .single();
+
+        if (error) {
+            alert("Errore nel salvataggio: " + error.message);
+            return;
+        }
+
+        reminders.push({
+            id: data.id,
+            title: data.title,
+            description: data.description || "",
+            date: data.reminder_date,
+            time: data.reminder_time.substring(0, 5),
+            alert: Number(data.alert || 0),
+            completed: data.completed
+        });
+
+        this.reset();
+        closeReminderModal();
+
+        renderReminders();
+        renderCalendar();
     }
-
-    reminders.push({
-        id: Date.now(),
-        title: title,
-        description: description,
-        date: date,
-        time: time,
-        alert: alert,
-        completed: false
-    });
-
-    saveReminders();
-
-    this.reset();
-    closeReminderModal();
-
-    renderReminders();
-    renderCalendar();
-});
+);
 
 // ================================
 // VISUALIZZAZIONE PROMEMORIA
@@ -145,7 +439,6 @@ document.getElementById("reminder-form").addEventListener("submit", function(eve
 
 function renderReminders() {
     const homeContainer = document.getElementById("home-reminders");
-    const calendarContainer = document.getElementById("calendar-reminders");
 
     const todayReminders = reminders
         .filter(item => item.date === dateKey)
@@ -243,24 +536,46 @@ function renderCalendarReminders() {
     });
 }
 
-function toggleReminder(id) {
+async function toggleReminder(id) {
     const reminder = reminders.find(item => item.id === id);
 
     if (!reminder) return;
 
-    reminder.completed = !reminder.completed;
+    const newStatus = !reminder.completed;
 
-    saveReminders();
+    const { error } = await supabase
+        .from("reminders")
+        .update({ completed: newStatus })
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        alert("Errore durante la modifica.");
+        return;
+    }
+
+    reminder.completed = newStatus;
+
     renderReminders();
     renderCalendar();
 }
 
-function deleteReminder(id) {
+async function deleteReminder(id) {
     if (!confirm("Vuoi eliminare questo promemoria?")) return;
+
+    const { error } = await supabase
+        .from("reminders")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        alert("Errore durante l'eliminazione.");
+        return;
+    }
 
     reminders = reminders.filter(item => item.id !== id);
 
-    saveReminders();
     renderReminders();
     renderCalendar();
 }
@@ -349,22 +664,76 @@ function renderCalendar() {
 
 const notesArea = document.getElementById("notes-area");
 
-notesArea.value = localStorage.getItem("myday-notes") || "";
+let noteTimeout;
 
 notesArea.addEventListener("input", function() {
-    localStorage.setItem("myday-notes", this.value);
+    document.getElementById("save-status").textContent =
+        "Salvataggio...";
+
+    clearTimeout(noteTimeout);
+
+    noteTimeout = setTimeout(saveNotes, 700);
+});
+
+async function saveNotes() {
+    if (!currentUser) return;
+
+    const content = notesArea.value;
+
+    const { error } = await supabase
+        .from("notes")
+        .upsert({
+            user_id: currentUser.id,
+            content: content,
+            updated_at: new Date().toISOString()
+        }, {
+            onConflict: "user_id"
+        });
+
+    if (error) {
+        document.getElementById("save-status").textContent =
+            "Errore nel salvataggio";
+        return;
+    }
 
     document.getElementById("save-status").textContent =
         "✓ Note salvate";
-});
+}
+
+// ================================
+// FUNZIONI GLOBALI PER HTML
+// ================================
+
+window.showPage = showPage;
+window.openReminderModal = openReminderModal;
+window.closeReminderModal = closeReminderModal;
+window.changeMonth = changeMonth;
 
 // ================================
 // AVVIO APP
 // ================================
 
-initializeHome();
-renderReminders();
-renderCalendar();
+async function initializeApp() {
+    createAuthScreen();
+
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+        showAuthMessage("Errore di connessione.");
+        return;
+    }
+
+    if (data.session) {
+        currentUser = data.session.user;
+        await startApp();
+    }
+}
+
+initializeApp();
+
+// ================================
+// SERVICE WORKER
+// ================================
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
