@@ -365,3 +365,11 @@ notesArea.addEventListener("input", function() {
 initializeHome();
 renderReminders();
 renderCalendar();
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(() => console.log("MyDay pronta!"))
+            .catch(error => console.error("Errore:", error));
+    });
+}
