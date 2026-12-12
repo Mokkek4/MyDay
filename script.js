@@ -180,7 +180,7 @@ function createAuthScreen() {
 
     document.body.appendChild(logoutButton);
 
-data    document.getElementById("auth-form").addEventListener(
+document.getElementById("auth-form").addEventListener(
         "submit",
         login
     );
