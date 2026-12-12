@@ -314,10 +314,10 @@ async function loadNotes() {
         .eq("user_id", currentUser.id)
         .maybeSingle();
 
-    if (error) {
-        alert("Errore nel caricamento delle note.");
-        return;
-    }
+   if (error) {
+    alert("Errore note: " + error.message);
+    return;
+}
 
     document.getElementById("notes-area").value =
         data ? data.content : "";
